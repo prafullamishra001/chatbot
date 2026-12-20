@@ -13,13 +13,19 @@ messages = []
 
 
 def bot(message):
+    messages.append({
+        'role': 'user',
+        'content': message
+    })
     response = llm.chat.completions.create(
         model='openai/gpt-oss-20b',
-        messages=[{
-            'role': 'user',
-            'content': message
-        }])
-    return response.choices[0].message.content
+        messages=messages)
+    response_text = response.choices[0].message.content
+    messages.append({
+        'role': 'assistant',
+                'content': response_text
+    })
+    return response_text
 
 
 def chat():
