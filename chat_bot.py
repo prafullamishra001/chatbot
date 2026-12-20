@@ -1,6 +1,7 @@
 import dotenv
 import os
 from openai import OpenAI
+import tiktoken
 
 dotenv.load_dotenv()
 
@@ -41,13 +42,17 @@ class chatbot:
         return response_text
 
     def chat(self):
+        encoding = tiktoken.get_encoding('cl100k_base')
         while True:
             user_input = input(
                 'Ask something (Type q to terminate): ').strip().lower()
             if user_input == 'q':
                 print("Good Luck Prafulla")
                 break
-
+            token_count = (len(encoding.encode(user_input)))
+            if (token_count > 10):
+                print(f'{token_count} is more than the allowed token limit')
+                continue
             bot_answer = self.bot(user_input)
             print(bot_answer)
 
