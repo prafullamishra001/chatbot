@@ -24,6 +24,16 @@ class chatbot:
         self.input_tokens = 0
         self.output_tokens = 0
 
+    def trim_messsages(self, max_number=4):
+        if len(self.messages) < max_number:
+            return
+        system_messages = [m for m in self.messages if m['role'] == "system"]
+        other_messages = [m for m in self.messages if m['role'] != "system"]
+
+        trimmed_messages = other_messages[-max_number:]
+
+        self.messages = [*system_messages, *trimmed_messages]
+
     def bot(self, message):
         self.messages.append({
             'role': 'user',
@@ -54,6 +64,9 @@ class chatbot:
             'role': 'assistant',
             'content': response_text
         })
+        self.trim_messsages()
+
+        return response_text
 
 
 ## Without the Stream##
@@ -66,7 +79,7 @@ class chatbot:
         # self.total_tokens += response.usage.total_tokens
         # self.input_tokens += response.usage.prompt_tokens
         # self.output_tokens += response.usage.completion_tokens
-        # return response_text
+
 
     def chat(self):
         encoding = AutoTokenizer.from_pretrained('meta-llama/Llama-3.1-8B')
@@ -75,12 +88,13 @@ class chatbot:
                 'Ask something (Type q to terminate): ').strip().lower()
             if user_input == 'q':
                 print("Good Luck Prafulla")
+                print(self.messages)
                 break
             token_count = (len(encoding.encode(user_input)))
             if (token_count > 10):
                 print(f'{token_count} is more than the allowed token limit')
                 continue
-            if (self.total_tokens > 300):
+            if (self.total_tokens > 10000):
                 print('unfortunately , you have exceeded the total token limit!')
                 break
 
