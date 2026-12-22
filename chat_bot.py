@@ -2,6 +2,7 @@ import dotenv
 import os
 from openai import OpenAI
 import tiktoken
+from transformers import AutoTokenizer
 
 dotenv.load_dotenv()
 
@@ -30,19 +31,45 @@ class chatbot:
         })
         response = self.llm.chat.completions.create(
             model='openai/gpt-oss-20b',
-            messages=self.messages)
-        response_text = response.choices[0].message.content
+            messages=self.messages,
+            stream=True,
+            stream_options={"include_usage": True}
+        )
+
+        response_text = ''
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end='', flush=True)
+                    response_text += delta
+
+            if chunk.usage:
+                self.total_tokens += chunk.usage.total_tokens
+                self.input_tokens += chunk.usage.prompt_tokens
+                self.output_tokens += chunk.usage.completion_tokens
+
+        print()
         self.messages.append({
             'role': 'assistant',
             'content': response_text
         })
-        self.total_tokens += response.usage.total_tokens
-        self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens += response.usage.completion_tokens
-        return response_text
+
+
+## Without the Stream##
+
+        # response_text = response.choices[0].message.content
+        # self.messages.append({
+        #     'role': 'assistant',
+        #     'content': response_text
+        # })
+        # self.total_tokens += response.usage.total_tokens
+        # self.input_tokens += response.usage.prompt_tokens
+        # self.output_tokens += response.usage.completion_tokens
+        # return response_text
 
     def chat(self):
-        encoding = tiktoken.get_encoding('cl100k_base')
+        encoding = AutoTokenizer.from_pretrained('meta-llama/Llama-3.1-8B')
         while True:
             user_input = input(
                 'Ask something (Type q to terminate): ').strip().lower()
@@ -53,8 +80,11 @@ class chatbot:
             if (token_count > 10):
                 print(f'{token_count} is more than the allowed token limit')
                 continue
-            bot_answer = self.bot(user_input)
-            print(bot_answer)
+            if (self.total_tokens > 300):
+                print('unfortunately , you have exceeded the total token limit!')
+                break
+
+            self.bot(user_input)
 
     def report(self):
         print(f'Consumed tokens: {self.total_tokens}')
