@@ -122,7 +122,6 @@ class chatbot:
                 'Ask something (Type q to terminate): ').strip().lower()
             if user_input == 'q':
                 print("Good Luck Prafulla")
-                print(self.messages)
                 break
             token_count = (len(encoding.encode(user_input)))
             if (token_count > 10):
