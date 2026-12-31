@@ -7,6 +7,7 @@ dotenv.load_dotenv()
 
 class Analyzer:
     def __init__(self):
+        
         self.llm = OpenAI(
             api_key=os.getenv("GROQ_API_KEY"),
             base_url='https://api.groq.com/openai/v1'
@@ -15,7 +16,16 @@ class Analyzer:
             {
                 'role': 'system',
                 'content': 'Classify the sentiment of the text as Positive,Negative or Neutral'
-            }
+            },
+            {
+                'role':'user',
+                'content':'I loved this movie'
+            },
+            {
+                'role':'assistant',
+                'content':'positive'
+            },
+          
         ]
 
     def sentiment_analysis(self, text):
